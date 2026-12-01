@@ -41,8 +41,14 @@ const requiredFiles = [
   "assets/characters/manager_normal.svg",
   "assets/characters/manager_happy.svg",
   "assets/characters/customer_qing.svg",
+  "assets/characters/customer_qing_impatient.svg",
+  "assets/characters/customer_qing_angry.svg",
   "assets/characters/customer_le.svg",
+  "assets/characters/customer_le_impatient.svg",
+  "assets/characters/customer_le_angry.svg",
   "assets/characters/customer_yu.svg",
+  "assets/characters/customer_yu_impatient.svg",
+  "assets/characters/customer_yu_angry.svg",
   "assets/icons/star_gold.svg",
   "assets/icons/star_empty.svg",
   "assets/icons/trophy.svg",
@@ -151,6 +157,34 @@ assert(htmlContent.includes("NT$ 3,610 元"), "通關畫面明確呈現 3,610 �
 assert(!htmlContent.includes("用户"), "無簡體大陸用語（用户）");
 assert(!htmlContent.includes("质量"), "無簡體大陸用語（质量）");
 assert(!htmlContent.includes("项目"), "無簡體大陸用語（项目）");
+
+// 6. 30 秒倒數計時器與顧客情緒漸進機制檢查
+console.log("\n【測試組 6：30 秒限時、顧客情緒漸變與超時結束檢查】");
+assert(gameJsContent.includes("LEVEL_TIME_LIMIT = 30"), "每關限時設定為 30 秒");
+assert(gameJsContent.includes("getCustomerMoodState"), "包含顧客情緒狀態計算函式");
+assert(gameJsContent.includes("startLevelTimer"), "包含開始倒數計時器函式");
+assert(gameJsContent.includes("stopLevelTimer"), "包含停止倒數計時器函式");
+assert(gameJsContent.includes("handleTimeOut"), "包含時間到遊戲結束處理函式");
+assert(htmlContent.includes('id="hud-timer-pill"'), "HUD 包含倒數計時器顯示區塊");
+assert(htmlContent.includes('id="customer-mood-meter"'), "顧客面板包含情緒與耐心進度條");
+assert(htmlContent.includes('id="gameover-screen"'), "包含時間到顧客生氣離開之遊戲結束畫面");
+
+// 驗證情緒階段切換閾值（從 game.js 提取函式邏輯驗證）
+const moodMatch = gameJsContent.match(/const LEVEL_TIME_LIMIT = 30;[\s\S]*?function getCustomerMoodState[\s\S]*?\n  \}/);
+assert(Boolean(moodMatch), "成功萃取情緒計算函式進行動態執行測試");
+if (moodMatch) {
+  const vm = require("vm");
+  const sandbox = {};
+  vm.runInNewContext(moodMatch[0], sandbox);
+  const fn = sandbox.getCustomerMoodState;
+  assert(fn(30).stage === "calm", "剩餘 30 秒：顧客為開心期待 (calm)");
+  assert(fn(21).stage === "calm", "剩餘 21 秒：顧客仍為開心期待 (calm)");
+  assert(fn(20).stage === "impatient", "剩餘 20 秒：顧客轉為有點著急 (impatient)");
+  assert(fn(11).stage === "impatient", "剩餘 11 秒：顧客仍為有點著急 (impatient)");
+  assert(fn(10).stage === "angry", "剩餘 10 秒：顧客轉為非常生氣 (angry)");
+  assert(fn(1).stage === "angry", "剩餘 1 秒：顧客仍為非常生氣 (angry)");
+  assert(fn(0).stage === "timeout", "剩餘 0 秒：觸發時間到生氣離開 (timeout)");
+}
 
 console.log("\n=================================================");
 console.log(`🎯 測試結果：共 ${totalTests} 項檢查，通過 ${passedTests} 項，失敗 ${totalTests - passedTests} 項。`);

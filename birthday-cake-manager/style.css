@@ -111,6 +111,44 @@ body {
   border: 1.5px solid var(--color-pink-soft);
 }
 
+.hud-center {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.hud-timer-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #E8F5E9;
+  color: #2E7D32;
+  border: 2px solid #81C784;
+  font-size: 0.92rem;
+  font-weight: 900;
+  padding: 5px 14px;
+  border-radius: var(--radius-full);
+  box-shadow: 0 2px 6px rgba(46, 125, 50, 0.14);
+  transition: all 0.25s ease;
+}
+
+.hud-timer-pill.mood-impatient {
+  background: #FFF8E1;
+  color: #E65100;
+  border-color: #FFB300;
+  box-shadow: 0 2px 8px rgba(255, 179, 0, 0.25);
+}
+
+.hud-timer-pill.mood-angry {
+  background: #FFEBEE;
+  color: #C62828;
+  border-color: #EF5350;
+  box-shadow: 0 2px 10px rgba(229, 57, 53, 0.35);
+  animation: timerPulseUrgent 0.7s ease-in-out infinite alternate;
+}
+
 .star-progress-container {
   display: flex;
   align-items: center;
@@ -1709,6 +1747,250 @@ body {
   line-height: 1.6;
 }
 
+/* --------------------------------------------------------------------------
+   顧客情緒標籤、耐心進度條與生氣動畫
+   -------------------------------------------------------------------------- */
+.mood-badge {
+  display: inline-block;
+  margin-top: 4px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  width: fit-content;
+  transition: all var(--transition-fast);
+}
+
+.mood-badge.mood-calm {
+  background: #E8F5E9;
+  color: #2E7D32;
+  border: 1px solid #A5D6A7;
+}
+
+.mood-badge.mood-impatient {
+  background: #FFF3E0;
+  color: #E65100;
+  border: 1px solid #FFCC80;
+}
+
+.mood-badge.mood-angry {
+  background: #FFEBEE;
+  color: #C62828;
+  border: 1px solid #EF9A9A;
+  animation: angryShake 0.4s ease-in-out infinite;
+}
+
+.customer-avatar-box.mood-impatient {
+  background: #FFF8E1;
+  border-color: #FFD54F;
+}
+
+.customer-avatar-box.mood-angry {
+  background: #FFEBEE;
+  border-color: #EF5350;
+  box-shadow: 0 0 0 3px rgba(229, 57, 53, 0.22);
+  animation: angryShake 0.45s ease-in-out infinite;
+}
+
+.customer-mood-meter {
+  background: #F9FBF9;
+  border: 1.5px solid #C8E6C9;
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  transition: all 0.3s ease;
+}
+
+.customer-mood-meter.mood-impatient {
+  background: #FFFBF2;
+  border-color: #FFE082;
+}
+
+.customer-mood-meter.mood-angry {
+  background: #FFF5F5;
+  border-color: #EF9A9A;
+}
+
+.mood-meter-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.mood-meter-label {
+  color: var(--color-caramel-deep);
+}
+
+.mood-timer-value {
+  font-size: 0.92rem;
+  font-weight: 900;
+  color: #2E7D32;
+}
+
+.customer-mood-meter.mood-impatient .mood-timer-value {
+  color: #E65100;
+}
+
+.customer-mood-meter.mood-angry .mood-timer-value {
+  color: #C62828;
+}
+
+.mood-progress-track {
+  width: 100%;
+  height: 10px;
+  background: #ECE6DF;
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+
+.mood-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #66BB6A 0%, #43A047 100%);
+  border-radius: var(--radius-full);
+  transition: width 0.4s linear, background 0.3s ease;
+}
+
+.customer-mood-meter.mood-impatient .mood-progress-fill {
+  background: linear-gradient(90deg, #FFD54F 0%, #FB8C00 100%);
+}
+
+.customer-mood-meter.mood-angry .mood-progress-fill {
+  background: linear-gradient(90deg, #FF7043 0%, #D32F2F 100%);
+}
+
+.mood-reaction-text {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--color-caramel-mid);
+  line-height: 1.4;
+}
+
+.customer-mood-meter.mood-impatient .mood-reaction-text {
+  color: #D84315;
+}
+
+.customer-mood-meter.mood-angry .mood-reaction-text {
+  color: #B71C1C;
+  font-weight: 800;
+}
+
+/* ==========================================================================
+   4. 時間到遊戲結束畫面 (#gameover-screen)
+   ========================================================================== */
+#gameover-screen {
+  justify-content: center;
+  align-items: center;
+  padding: 28px 20px;
+  background: radial-gradient(circle at center, #FFF8F7 0%, #FFEAE6 100%);
+}
+
+.gameover-card {
+  max-width: 680px;
+  width: 100%;
+  background: #FFFFFF;
+  border: 3px solid #FFCDD2;
+  border-radius: var(--radius-lg);
+  padding: 32px 28px;
+  text-align: center;
+  box-shadow: 0 12px 32px rgba(198, 40, 40, 0.16);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.gameover-badge {
+  background: #FFEBEE;
+  color: #C62828;
+  border: 1.5px solid #EF9A9A;
+  font-weight: 800;
+  font-size: 0.9rem;
+  padding: 5px 16px;
+  border-radius: var(--radius-full);
+}
+
+.gameover-title {
+  font-size: 2rem;
+  font-weight: 900;
+  color: #C62828;
+}
+
+.gameover-subtitle {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-caramel-mid);
+}
+
+.gameover-visual-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin: 6px 0;
+}
+
+.gameover-avatar-wrap {
+  width: 135px;
+  height: 165px;
+  background: #FFF2F2;
+  border: 2px solid #FFCDD2;
+  border-radius: var(--radius-md);
+  padding: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: angryShake 0.6s ease-in-out 2;
+}
+
+.gameover-customer-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.gameover-speech-bubble {
+  background: #FFF5F5;
+  border: 2px solid #EF9A9A;
+  border-radius: var(--radius-md);
+  padding: 12px 20px;
+  font-size: 1rem;
+  font-weight: 800;
+  color: #B71C1C;
+  max-width: 520px;
+}
+
+.gameover-stats-box {
+  background: #FFFDF8;
+  border: 1.5px dashed #E0D4C5;
+  border-radius: var(--radius-sm);
+  padding: 12px 18px;
+  width: 100%;
+  max-width: 520px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--color-caramel-deep);
+}
+
+.gameover-tip {
+  font-size: 0.84rem;
+  color: var(--color-caramel-mid);
+}
+
+.gameover-actions {
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
 /* ==========================================================================
    動畫效果（CSS Keyframes）
    ========================================================================== */
@@ -1731,6 +2013,17 @@ body {
 @keyframes modalFadeIn {
   from { opacity: 0; transform: scale(0.96); }
   to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes angryShake {
+  0%, 100% { transform: translateX(0) rotate(0deg); }
+  25% { transform: translateX(-2px) rotate(-1.5deg); }
+  75% { transform: translateX(2px) rotate(1.5deg); }
+}
+
+@keyframes timerPulseUrgent {
+  0% { transform: scale(1); }
+  100% { transform: scale(1.06); }
 }
 
 /* ==========================================================================
@@ -1776,10 +2069,21 @@ body {
 
   #game-hud {
     padding: 8px 12px;
+    flex-wrap: wrap;
+    gap: 8px;
   }
 
   .hud-logo {
     font-size: 1.05rem;
+  }
+
+  .hud-timer-pill {
+    font-size: 0.82rem;
+    padding: 4px 10px;
+  }
+
+  .gameover-title {
+    font-size: 1.55rem;
   }
 
   .level-pill {

@@ -114,6 +114,69 @@
       this.playTone(330, "sine", 0.18, 0, 0.15);
       this.playTone(260, "sine", 0.25, 0.12, 0.15);
     }
+
+    // 顧客情緒變焦躁提醒音
+    playMoodShift() {
+      this.init();
+      this.playTone(440, "triangle", 0.12, 0, 0.1);
+      this.playTone(392, "triangle", 0.15, 0.08, 0.1);
+    }
+
+    // 最後 5 秒倒數警示滴答音
+    playTickUrgent() {
+      this.init();
+      this.playTone(980, "sine", 0.06, 0, 0.09);
+    }
+
+    // 時間到遊戲結束失望音效
+    playGameOver() {
+      this.init();
+      this.playTone(392, "sawtooth", 0.18, 0, 0.09);
+      this.playTone(349.23, "sawtooth", 0.18, 0.15, 0.09);
+      this.playTone(293.66, "sawtooth", 0.22, 0.3, 0.09);
+      this.playTone(220, "triangle", 0.45, 0.48, 0.14);
+    }
+  }
+
+  /* ==========================================================================
+     1.5 限時 30 秒與顧客情緒階段計算
+     ========================================================================== */
+  const LEVEL_TIME_LIMIT = 30;
+
+  function getCustomerMoodState(remainingSeconds, totalSeconds = LEVEL_TIME_LIMIT) {
+    const safeSec = Math.max(0, remainingSeconds);
+    const percent = Math.max(0, Math.min(100, (safeSec / totalSeconds) * 100));
+
+    if (safeSec <= 0) {
+      return {
+        stage: "timeout",
+        className: "mood-angry",
+        label: "💢 生氣離開",
+        percent: 0
+      };
+    }
+    if (safeSec <= 10) {
+      return {
+        stage: "angry",
+        className: "mood-angry",
+        label: "😠 非常生氣",
+        percent
+      };
+    }
+    if (safeSec <= 20) {
+      return {
+        stage: "impatient",
+        className: "mood-impatient",
+        label: "😟 有點著急",
+        percent
+      };
+    }
+    return {
+      stage: "calm",
+      className: "mood-calm",
+      label: "😊 開心期待",
+      percent
+    };
   }
 
   /* ==========================================================================
@@ -264,6 +327,17 @@
       title: "第一關：精打細算的生日派對",
       customerName: "小晴",
       customerAvatar: "assets/characters/customer_qing.svg",
+      customerAvatars: {
+        calm: "assets/characters/customer_qing.svg",
+        impatient: "assets/characters/customer_qing_impatient.svg",
+        angry: "assets/characters/customer_qing_angry.svg"
+      },
+      moodLines: {
+        calm: "「家人都在等我帶蛋糕回去慶生呢！」",
+        impatient: "「請問選好了嗎？家人快要開派對了喔……」",
+        angry: "「等好久了！再不幫我結帳我就要生氣離開囉！」",
+        timeout: "「等太久了！派對要來不及了，我去別家買好了！」"
+      },
       customerMessage:
         "「你好！我要幫家人準備生日蛋糕！我們總共有 5 個人，預算只有 700 元。希望吃到有水果和布丁的蛋糕。我們會自己來店裡拿，只買 1 個就好！」",
       requirements: {
@@ -294,6 +368,17 @@
       title: "第二關：夏日芒果派對",
       customerName: "小樂",
       customerAvatar: "assets/characters/customer_le.svg",
+      customerAvatars: {
+        calm: "assets/characters/customer_le.svg",
+        impatient: "assets/characters/customer_le_impatient.svg",
+        angry: "assets/characters/customer_le_angry.svg"
+      },
+      moodLines: {
+        calm: "「好期待夏日芒果派對呀！」",
+        impatient: "「喂～還沒有好嗎？朋友們都在等我耶！」",
+        angry: "「到底還要等多久啦！我快沒耐心了喔！」",
+        timeout: "「太誇張了吧！等那麼久都還沒點好，我不買了！」"
+      },
       customerMessage:
         "「你好！我要幫朋友辦生日派對！生日是 7 月 20 日，總共有 8 個人。朋友最喜歡芒果和椰子！我們會到門市取貨，可以幫我推薦蛋糕嗎？」",
       requirements: {
@@ -325,6 +410,17 @@
       title: "第三關：外送訂單大挑戰",
       customerName: "小宇",
       customerAvatar: "assets/characters/customer_yu.svg",
+      customerAvatars: {
+        calm: "assets/characters/customer_yu.svg",
+        impatient: "assets/characters/customer_yu_impatient.svg",
+        angry: "assets/characters/customer_yu_angry.svg"
+      },
+      moodLines: {
+        calm: "「公司慶生會需要準時送到，拜託您了。」",
+        impatient: "「不好意思，我還有會議要開，可以快一點嗎？」",
+        angry: "「這效率太慢了！再不確認訂單我只能換別家店了！」",
+        timeout: "「抱歉，時間拖太久會影響公司活動，我決定取消訂購！」"
+      },
       customerMessage:
         "「你好！我前一天已經預訂蛋糕了！這次需要 2 個 8 吋巧克力蛋糕。希望明天下午 3 點外送。總預算只有 2,000 元，可以幫我完成訂單嗎？」",
       requirements: {
@@ -365,6 +461,11 @@
       this.currentLevelIndex = 0; // 0, 1, 2
       this.completedLevels = [false, false, false];
 
+      // 倒數計時器狀態（每關 30 秒）
+      this.remainingSeconds = LEVEL_TIME_LIMIT;
+      this.timerInterval = null;
+      this.lastMoodStage = "calm";
+
       // 目前挑選與設定暫存
       this.selectedCake = CAKES[0];
       this.selectedSize = 6;
@@ -377,9 +478,20 @@
       // 快取 DOM 元素
       this.dom = {};
       this.cacheDom();
+      this.preloadCustomerAvatars();
       this.bindEvents();
       this.renderMenuCards();
       this.showScreen("start-screen");
+    }
+
+    preloadCustomerAvatars() {
+      LEVELS.forEach((lvl) => {
+        if (!lvl.customerAvatars) return;
+        Object.values(lvl.customerAvatars).forEach((src) => {
+          const img = new Image();
+          img.src = src;
+        });
+      });
     }
 
     cacheDom() {
@@ -387,9 +499,12 @@
       this.dom.startScreen = document.getElementById("start-screen");
       this.dom.gameScreen = document.getElementById("game-screen");
       this.dom.victoryScreen = document.getElementById("victory-screen");
+      this.dom.gameoverScreen = document.getElementById("gameover-screen");
 
       // HUD
       this.dom.hudLevelBadge = document.getElementById("hud-level-badge");
+      this.dom.hudTimerPill = document.getElementById("hud-timer-pill");
+      this.dom.hudTimerValue = document.getElementById("hud-timer-value");
       this.dom.starSlots = [
         document.getElementById("star-slot-1"),
         document.getElementById("star-slot-2"),
@@ -402,10 +517,16 @@
       // 開始頁按鈕
       this.dom.btnStartGame = document.getElementById("btn-start-game");
 
-      // 顧客面板
+      // 顧客面板與情緒倒數條
       this.dom.currentLevelTitle = document.getElementById("current-level-title");
+      this.dom.customerAvatarBox = document.getElementById("customer-avatar-box");
       this.dom.customerAvatarImg = document.getElementById("customer-avatar-img");
       this.dom.customerName = document.getElementById("customer-name");
+      this.dom.customerMoodBadge = document.getElementById("customer-mood-badge");
+      this.dom.customerMoodMeter = document.getElementById("customer-mood-meter");
+      this.dom.customerTimerText = document.getElementById("customer-timer-text");
+      this.dom.moodProgressFill = document.getElementById("mood-progress-fill");
+      this.dom.moodReactionText = document.getElementById("mood-reaction-text");
       this.dom.customerDialogueText = document.getElementById("customer-dialogue-text");
       this.dom.reqHeadcount = document.getElementById("req-headcount");
       this.dom.reqBudget = document.getElementById("req-budget");
@@ -447,6 +568,14 @@
       // 結算畫面按鈕
       this.dom.btnPlayAgain = document.getElementById("btn-play-again");
       this.dom.btnBackHome = document.getElementById("btn-back-home");
+
+      // 遊戲結束畫面元素
+      this.dom.gameoverLevelInfo = document.getElementById("gameover-level-info");
+      this.dom.gameoverCustomerImg = document.getElementById("gameover-customer-img");
+      this.dom.gameoverDialogue = document.getElementById("gameover-dialogue");
+      this.dom.gameoverStarsSummary = document.getElementById("gameover-stars-summary");
+      this.dom.btnRetryGame = document.getElementById("btn-retry-game");
+      this.dom.btnGameoverHome = document.getElementById("btn-gameover-home");
 
       // 彈跳視窗
       this.dom.modalRules = document.getElementById("modal-rules");
@@ -559,12 +688,35 @@
         this.sound.playClick();
         this.showScreen("start-screen");
       });
+
+      // 遊戲結束畫面按鈕
+      this.dom.btnRetryGame.addEventListener("click", () => {
+        this.sound.playClick();
+        this.restartGame();
+      });
+
+      this.dom.btnGameoverHome.addEventListener("click", () => {
+        this.sound.playClick();
+        this.showScreen("start-screen");
+      });
     }
 
     // 視圖切換
     showScreen(screenId) {
-      [this.dom.startScreen, this.dom.gameScreen, this.dom.victoryScreen].forEach((sc) => {
-        sc.classList.remove("active");
+      if (screenId !== "game-screen") {
+        this.stopLevelTimer();
+      }
+      if (this.dom.hudTimerPill) {
+        this.dom.hudTimerPill.style.display = screenId === "game-screen" ? "inline-flex" : "none";
+      }
+
+      [
+        this.dom.startScreen,
+        this.dom.gameScreen,
+        this.dom.victoryScreen,
+        this.dom.gameoverScreen
+      ].forEach((sc) => {
+        if (sc) sc.classList.remove("active");
       });
       const activeEl = document.getElementById(screenId);
       if (activeEl) {
@@ -842,6 +994,121 @@
       this.resetCurrentLevelSelection();
 
       this.showScreen("game-screen");
+      this.startLevelTimer();
+    }
+
+    startLevelTimer() {
+      this.stopLevelTimer();
+      this.remainingSeconds = LEVEL_TIME_LIMIT;
+      this.lastMoodStage = "calm";
+      this.updateTimerAndMoodUI();
+
+      this.timerInterval = window.setInterval(() => {
+        if (this.remainingSeconds <= 0) {
+          this.stopLevelTimer();
+          return;
+        }
+        this.remainingSeconds--;
+        this.updateTimerAndMoodUI();
+
+        if (this.remainingSeconds <= 0) {
+          this.stopLevelTimer();
+          this.handleTimeOut();
+        } else if (this.remainingSeconds <= 5) {
+          this.sound.playTickUrgent();
+        }
+      }, 1000);
+    }
+
+    stopLevelTimer() {
+      if (this.timerInterval !== null) {
+        window.clearInterval(this.timerInterval);
+        this.timerInterval = null;
+      }
+    }
+
+    updateTimerAndMoodUI() {
+      const level = LEVELS[this.currentLevelIndex];
+      const mood = getCustomerMoodState(this.remainingSeconds, LEVEL_TIME_LIMIT);
+
+      // 情緒階段切換時播放提示音
+      if (mood.stage !== this.lastMoodStage) {
+        if (mood.stage === "impatient" || mood.stage === "angry") {
+          this.sound.playMoodShift();
+        }
+        this.lastMoodStage = mood.stage;
+      }
+
+      // 更新頂部 HUD 計時器
+      if (this.dom.hudTimerValue && this.dom.hudTimerPill) {
+        this.dom.hudTimerValue.textContent = `${this.remainingSeconds} 秒`;
+        this.dom.hudTimerPill.classList.remove("mood-calm", "mood-impatient", "mood-angry");
+        this.dom.hudTimerPill.classList.add(mood.className);
+      }
+
+      // 更新左側顧客倒數條與情緒表現
+      if (this.dom.customerTimerText) {
+        this.dom.customerTimerText.textContent = `${this.remainingSeconds} 秒`;
+      }
+      if (this.dom.moodProgressFill) {
+        this.dom.moodProgressFill.style.width = `${mood.percent}%`;
+      }
+      if (this.dom.customerMoodBadge) {
+        this.dom.customerMoodBadge.textContent = mood.label;
+        this.dom.customerMoodBadge.className = `mood-badge ${mood.className}`;
+      }
+      if (this.dom.customerMoodMeter) {
+        this.dom.customerMoodMeter.className = `customer-mood-meter ${mood.className}`;
+      }
+      if (this.dom.customerAvatarBox) {
+        this.dom.customerAvatarBox.className = `customer-avatar-box ${mood.className}`;
+      }
+
+      // 依剩餘時間動態切換顧客頭像表情與心情文字
+      if (level && level.customerAvatars && this.dom.customerAvatarImg) {
+        const avatarSrc =
+          mood.stage === "timeout"
+            ? level.customerAvatars.angry
+            : level.customerAvatars[mood.stage] || level.customerAvatar;
+        if (this.dom.customerAvatarImg.getAttribute("src") !== avatarSrc) {
+          this.dom.customerAvatarImg.src = avatarSrc;
+        }
+      }
+      if (level && level.moodLines && this.dom.moodReactionText) {
+        const line = level.moodLines[mood.stage] || level.moodLines.angry;
+        this.dom.moodReactionText.textContent = line;
+      }
+    }
+
+    handleTimeOut() {
+      this.stopLevelTimer();
+      this.sound.playGameOver();
+
+      // 關閉所有可能開啟的提示或明細彈窗
+      [
+        this.dom.modalRules,
+        this.dom.modalHint,
+        this.dom.modalFeedback,
+        this.dom.modalLightbox
+      ].forEach((m) => this.closeModal(m));
+
+      const level = LEVELS[this.currentLevelIndex];
+      const earnedStars = this.completedLevels.filter(Boolean).length;
+
+      if (this.dom.gameoverLevelInfo) {
+        this.dom.gameoverLevelInfo.textContent = `未能在 30 秒內完成「${level.title}」`;
+      }
+      if (this.dom.gameoverCustomerImg && level.customerAvatars) {
+        this.dom.gameoverCustomerImg.src = level.customerAvatars.angry;
+      }
+      if (this.dom.gameoverDialogue && level.moodLines) {
+        this.dom.gameoverDialogue.textContent = level.moodLines.timeout;
+      }
+      if (this.dom.gameoverStarsSummary) {
+        this.dom.gameoverStarsSummary.textContent = `本次已獲得星星：${earnedStars}／3 顆`;
+      }
+
+      this.showScreen("gameover-screen");
     }
 
     resetCurrentLevelSelection() {
@@ -880,6 +1147,8 @@
        10. 訂單條件嚴格驗證引擎（符合所有需求才通關，失敗提供引導線索）
        ========================================================================== */
     validateCurrentOrder() {
+      if (this.remainingSeconds <= 0) return;
+
       const level = LEVELS[this.currentLevelIndex];
       const cake = this.selectedCake;
       const size = this.selectedSize;
@@ -1093,6 +1362,7 @@
 
     // 訂單成功處理
     onOrderSuccess(successText) {
+      this.stopLevelTimer();
       this.sound.playCashRegister();
       this.sound.playSuccess();
       this.sound.playStar();
@@ -1101,9 +1371,18 @@
       this.completedLevels[this.currentLevelIndex] = true;
       this.updateStarHUD();
 
-      const isLastLevel = this.currentLevelIndex === LEVELS.length - 1;
+      const level = LEVELS[this.currentLevelIndex];
+      if (level && level.customerAvatars && this.dom.customerAvatarImg) {
+        this.dom.customerAvatarImg.src = level.customerAvatars.calm;
+      }
+      if (this.dom.customerAvatarBox) {
+        this.dom.customerAvatarBox.className = "customer-avatar-box mood-calm";
+      }
 
-      this.showFeedbackModal(true, "🎉 訂單完成！", successText, isLastLevel);
+      const isLastLevel = this.currentLevelIndex === LEVELS.length - 1;
+      const timeNote = `（在剩餘 ${this.remainingSeconds} 秒時順利完成訂單！）`;
+
+      this.showFeedbackModal(true, "🎉 訂單完成！", `${successText} ${timeNote}`, isLastLevel);
     }
 
     // 顯示回饋視窗

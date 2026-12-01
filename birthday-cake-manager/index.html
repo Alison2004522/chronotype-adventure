@@ -33,6 +33,11 @@
             <img src="assets/icons/star_empty.svg" alt="關卡 3 星星" class="star-icon">
           </div>
         </div>
+        <!-- 每關 30 秒倒數計時器 -->
+        <div id="hud-timer-pill" class="hud-timer-pill" style="display: none;" aria-live="polite" title="每關限時 30 秒">
+          <span class="timer-icon">⏱️</span>
+          <span id="hud-timer-value">30 秒</span>
+        </div>
       </div>
 
       <div class="hud-right">
@@ -67,7 +72,8 @@
           <p>
             今天店裡有三位顧客要訂生日蛋糕！<br>
             每位客人的<strong>人數、口味喜好、預算</strong>與<strong>取貨方式</strong>都不一樣喔。<br>
-            你能仔細閱讀菜單與訂購規則，幫大家挑出最合適的蛋糕並完成訂單嗎？
+            ⚠️ <strong>注意：每位客人最多只能等 30 秒</strong>，越久會越生氣，時間一到客人就會生氣離開！<br>
+            快在時限內仔細閱讀菜單，完成三筆訂單吧！
           </p>
         </div>
 
@@ -106,14 +112,27 @@
             <span id="current-level-title">第一關：精打細算的生日派對</span>
           </div>
 
-          <div class="customer-profile-card">
-            <div class="customer-avatar-box">
+          <div class="customer-profile-card" id="customer-profile-card">
+            <div class="customer-avatar-box" id="customer-avatar-box">
               <img id="customer-avatar-img" src="assets/characters/customer_qing.svg" alt="顧客角色" class="customer-img">
             </div>
             <div class="customer-meta">
               <span class="customer-role-tag">今日客人</span>
               <h2 id="customer-name" class="customer-name">小晴</h2>
+              <span id="customer-mood-badge" class="mood-badge mood-calm">😊 開心期待</span>
             </div>
+          </div>
+
+          <!-- 顧客耐心值與 30 秒倒數條 -->
+          <div id="customer-mood-meter" class="customer-mood-meter mood-calm">
+            <div class="mood-meter-top">
+              <span class="mood-meter-label">⏳ 顧客耐心倒數</span>
+              <span id="customer-timer-text" class="mood-timer-value">30 秒</span>
+            </div>
+            <div class="mood-progress-track">
+              <div id="mood-progress-fill" class="mood-progress-fill" style="width: 100%;"></div>
+            </div>
+            <p id="mood-reaction-text" class="mood-reaction-text">「家人都在等我帶蛋糕回去慶生呢！」</p>
           </div>
 
           <div class="speech-dialogue-bubble">
@@ -383,6 +402,38 @@
             <span>🔄 再玩一次</span>
           </button>
           <button id="btn-back-home" class="btn-secondary btn-large">
+            <span>🏠 返回首頁</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 時間到遊戲結束畫面 -->
+    <section id="gameover-screen" class="view-screen">
+      <div class="gameover-card">
+        <div class="gameover-badge">⏰ 30 秒時間到 ． 顧客等不及啦！</div>
+        <h1 class="gameover-title">💢 遊戲結束！顧客生氣離開了</h1>
+        <p id="gameover-level-info" class="gameover-subtitle">關卡挑戰失敗：第一關</p>
+
+        <div class="gameover-visual-box">
+          <div class="gameover-avatar-wrap">
+            <img id="gameover-customer-img" src="assets/characters/customer_qing_angry.svg" alt="生氣離開的顧客" class="gameover-customer-img">
+          </div>
+          <div class="gameover-speech-bubble">
+            <p id="gameover-dialogue">「等太久了！派對要來不及了，我去別家買好了！」</p>
+          </div>
+        </div>
+
+        <div class="gameover-stats-box">
+          <span id="gameover-stars-summary">本次已獲得星星：0／3 顆</span>
+          <p class="gameover-tip">💡 下次先抓出顧客的「人數、口味、預算、取貨方式」四個關鍵字，就能更快完成訂單喔！</p>
+        </div>
+
+        <div class="gameover-actions">
+          <button id="btn-retry-game" class="btn-primary btn-large">
+            <span>🔄 重新開始營業</span>
+          </button>
+          <button id="btn-gameover-home" class="btn-secondary btn-large">
             <span>🏠 返回首頁</span>
           </button>
         </div>
